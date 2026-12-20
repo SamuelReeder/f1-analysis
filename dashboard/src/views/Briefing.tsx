@@ -1,20 +1,23 @@
-import type { CSSProperties, ReactNode } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { date, pct, signed } from "../lib";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Search, ChevronDown } from "lucide-react";
+import { color, date, pct, signed } from "../lib";
 import type { Dataset, Estimate, OverallPreview, RaceValidation } from "../types";
 import { previewValidation } from "./Overall";
 import { performanceScale, PerformanceKey } from "../performance";
 import "./Briefing.css";
 
+import Simulation from "./Simulation";
+
 export const BRIEFING_CHAPTERS = [
   { id: "qualifying", label: "Drivers" },
   { id: "cars", label: "Cars" },
   { id: "race", label: "Race pace" },
+  { id: "simulation", label: "All-around" },
   { id: "overall", label: "Equal car" },
   { id: "evidence", label: "The evidence" },
 ] as const;
 
-type PaceEntry = { id: string; name: string; team?: string; pace: Estimate; carried?: boolean };
+type PaceEntry = { id: string; name: string; team?: string; lineage?: string; code?: string; pace: Estimate; carried?: boolean };
 const rankRange = (pace: Estimate) =>
   pace.rank_lo != null && pace.rank_hi != null ? `${pace.rank_lo}–${pace.rank_hi}` : "Not available";
 const qualityLabels: Record<string, string> = {
@@ -29,6 +32,7 @@ function Chapter({ title, source, description, children }: {
 }) {
   return <section className="briefing-stage">
     <header className="briefing-heading">
+      <p className="eyebrow">Performance rankings</p>
       <h1>{title}</h1>
       <p className="briefing-source">{source}</p>
       <p className="briefing-description">{description}</p>
@@ -37,16 +41,29 @@ function Chapter({ title, source, description, children }: {
   </section>;
 }
 
-function PaceTable({ rows, label, cars = false, compact = false }: {
-  rows: PaceEntry[]; label: string; cars?: boolean; compact?: boolean;
+function PaceTable({ rows, label, cars = false, compact = false, tools }: {
+  rows: PaceEntry[]; label: string; cars?: boolean; compact?: boolean; tools?: ReactNode;
 }) {
   const ordered = [...rows].sort((a, b) => b.pace.median - a.pace.median);
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState("");
+  const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  const matches = ordered.map((row, i) => ({ row, rank: i + 1 })).filter(({ row }) =>
+    normalize([row.name, row.team, row.code].join(" ")).includes(normalize(query)));
   const scale = performanceScale(rows.map((row) => row.pace.median));
   const lo = Math.min(0, ...ordered.map((row) => row.pace.q05));
   const hi = Math.max(0, ...ordered.map((row) => row.pace.q95));
   const x = (value: number) => 6 + (value - lo) / (hi - lo || 1) * 228;
   if (!ordered.length) return <p className="briefing-empty">No estimates are available in this release.</p>;
-  return <><table className={`briefing-ranking briefing-pace-table${compact ? " briefing-compact-table" : ""}`} aria-label={label}>
+  return <>
+    {!compact && <div className="grid-tools">
+      {tools}
+      <label className="grid-search"><Search size={16} aria-hidden="true" />
+        <input type="search" placeholder={cars ? "Find a car" : "Find a driver or team"} aria-label={cars ? "Find a car" : "Find a driver or team"}
+          value={query} onChange={event => setQuery(event.target.value)} />
+      </label>
+    </div>}
+    <table className={`briefing-ranking briefing-pace-table${compact ? " briefing-compact-table" : ""}`} aria-label={label}>
     <thead><tr>
       <th scope="col">{cars ? "Car" : "Driver"}</th>
       <th scope="col" className="numeric">Pace <span className="briefing-th-unit">s / 90s</span></th>
@@ -54,8 +71,23 @@ function PaceTable({ rows, label, cars = false, compact = false }: {
       <th scope="col" className="numeric">90% rank range</th>
       {!compact && <th scope="col" className="numeric briefing-probability-column">Chance fastest</th>}
     </tr></thead>
-    <tbody>{ordered.map((row) => <tr className="briefing-ranking-row" key={row.id} style={{ "--performance-color": scale(row.pace.median) } as CSSProperties}>
-      <th scope="row"><strong>{row.name}</strong>{row.team && <small>{row.team}</small>}{row.carried && <small className="briefing-carried">Carried forward · no timed lap</small>}</th>
+    <tbody>{matches.map(({ row, rank }) => <tr className="briefing-ranking-row" key={row.id} style={{ "--performance-color": scale(row.pace.median) } as CSSProperties}>
+      <th scope="row">
+        <button className="entrant" onClick={() => setExpanded(expanded === row.id ? "" : row.id)} aria-expanded={expanded === row.id}>
+          <span className="pos">{String(rank).padStart(2, "0")}</span>
+          <span className="identity" style={{ borderColor: color(row.lineage || row.id) }}>
+            <strong>{row.name}</strong>{row.team && <small>{row.team}</small>}
+            {row.carried && <small className="briefing-carried">Carried forward · no timed lap</small>}
+          </span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </button>
+        {expanded === row.id && <div className="row-stats">
+          <div>90% pace interval<br />{signed(row.pace.q05)} to {signed(row.pace.q95)} s</div>
+          {row.pace.p_fastest != null && <div>Fastest · {pct(row.pace.p_fastest)}</div>}
+          {row.pace.p_top3 != null && <div>Top three · {pct(row.pace.p_top3)}</div>}
+          <div>Gap to best median · {(ordered[0].pace.median - row.pace.median).toFixed(3)} s</div>
+        </div>}
+      </th>
       <td className="numeric briefing-pace-value performance-value">{signed(row.pace.median)}</td>
       <td className="briefing-interval-column">
         <div className="briefing-interval-cell">
@@ -71,19 +103,26 @@ function PaceTable({ rows, label, cars = false, compact = false }: {
       <td className="numeric">{rankRange(row.pace)}</td>
       {!compact && <td className="numeric briefing-probability-column">{row.pace.p_fastest == null ? "—" : pct(row.pace.p_fastest)}</td>}
     </tr>)}</tbody>
-  </table><PerformanceKey /></>;
+  </table>{!matches.length && <p className="briefing-empty" role="status">No matches. <button onClick={() => setQuery("")}>Clear search</button></p>}<PerformanceKey /></>;
 }
 
 function QualifyingChapter({ data, cars = false }: { data: Dataset; cars?: boolean }) {
+  const [portable, setPortable] = useState(false);
   const rows: PaceEntry[] = cars
     ? data.cars.map((car) => ({ id: car.id, name: car.name, pace: car.pace }))
-    : data.drivers.map((driver) => ({ id: driver.id, name: driver.name, team: driver.team, pace: driver.headline, carried: !driver.has_time }));
+    : data.drivers.map((driver) => ({ id: driver.id, name: driver.name, team: driver.team, lineage: driver.lineage, code: driver.code, pace: portable ? driver.portable : driver.headline, carried: !driver.has_time }));
   const leader = [...rows].sort((a, b) => b.pace.median - a.pace.median)[0];
   const title = cars ? "Car qualifying pace" : "Driver qualifying pace";
   return <Chapter title={title}
     source={<>{data.meta.data_as_of.race_name} · {date(data.meta.data_as_of.date)}</>}
-    description={cars ? "Average circuit · driver contribution accounted for" : "Current team · driver–team effects retained"}>
-    <PaceTable rows={rows} label={title} cars={cars} />
+    description={cars ? "Average circuit · driver contribution accounted for" : portable ? "Portable skill · team fit removed · experimental" : "Current team · driver–team effects retained"}>
+    <PaceTable rows={rows} label={title} cars={cars} tools={<>
+      {!cars && <div className="switcher">
+        <button aria-pressed={!portable} onClick={() => setPortable(false)}>Current team</button>
+        <button aria-pressed={portable} onClick={() => setPortable(true)}>Portable skill</button>
+      </div>}
+      <span className="unit-guide">Seconds per 90s lap · Higher is faster</span>
+    </>} />
     <p className="briefing-units">Seconds relative to the field average per 90-second lap; higher is faster. Ranges show uncertainty. Chance fastest is the probability of the highest estimated pace.</p>
     <p className="briefing-takeaway">{leader ? <><strong>{leader.name}</strong> has the highest central estimate. Rank ranges show the uncertainty in the order.</> : "No qualifying estimates are available."}</p>
     <div className="briefing-actions">
@@ -92,7 +131,7 @@ function QualifyingChapter({ data, cars = false }: { data: Dataset; cars?: boole
     </div>
     <details className="briefing-details"><summary>What this rating measures</summary><p>{cars
       ? "The car estimate separates machinery from driver contribution at an average circuit. It describes qualifying performance, not race performance."
-      : "Teammate comparisons help separate driver pace from machinery. The headline retains each driver’s estimated fit with their current team; it is not purely transferable skill. Estimates without a timed lap in the latest event are marked as carried forward."}</p></details>
+      : "Teammate comparisons help separate driver pace from machinery. Portable skill removes the estimated team fit. The headline retains each driver’s estimated fit with their current team; it is not purely transferable skill. Estimates without a timed lap in the latest event are marked as carried forward."}</p></details>
   </Chapter>;
 }
 
@@ -139,12 +178,12 @@ function OverallChapter({ data, preview }: { data: Dataset; preview?: OverallPre
     source={shown ? <>Recorded {date(shown.recorded_at)} · Data through {shown.data_as_of.race_name}</>
       : evidence ? <>Recorded {date(evidence.recorded_at)}{evidence.data_as_of && <> · Data through {evidence.data_as_of}</>}</> : "No verified championship release"}
     description={`${shown ? "Preview · not validated" : "Experimental"} · equal average machinery · driver–team effects retained`}>
-    {shown && <div className="briefing-withheld briefing-preview-notice"><h2>Not a validated ranking</h2><p>{previewValidation(shown)} This exploratory preview is shown until a ranking passes.</p></div>}
+    {shown && <div className="briefing-withheld briefing-preview-notice"><h2>Not a validated ranking</h2><p>{previewValidation(shown)} For the newer six-trait simulation, see <a href="#briefing/simulation"><u>All-around</u></a>.</p></div>}
     {established || shown ? <>
       <table className="briefing-ranking briefing-overall-table" aria-label="Equal-car championship summary">
         <thead><tr><th scope="col">Driver</th><th scope="col" className="numeric">Points per race</th><th scope="col" className="numeric">Title probability</th><th scope="col" className="numeric">Rank range</th></tr></thead>
-        <tbody>{rows.map((row) => <tr className="briefing-ranking-row" key={row.driver_id} style={{ "--performance-color": scale(row.points_per_race) } as CSSProperties}>
-          <th scope="row">{row.name}</th><td className="numeric performance-value">{row.points_per_race.toFixed(2)}</td>
+        <tbody>{rows.map((row, index) => <tr className="briefing-ranking-row" key={row.driver_id} style={{ "--performance-color": scale(row.points_per_race) } as CSSProperties}>
+          <th scope="row"><span className="pos">{index + 1}</span> {row.name}</th><td className="numeric performance-value">{row.points_per_race.toFixed(2)}</td>
           <td className="numeric">{pct(row.p_title)}</td><td className="numeric">{row.rank_lo}–{row.rank_hi}</td>
         </tr>)}</tbody>
       </table>
@@ -201,9 +240,10 @@ export default function Briefing({ data, chapter, preview }: { data: Dataset; ch
   const next = BRIEFING_CHAPTERS[index + 1];
   return <div className="briefing-view">
     <nav className="briefing-chapters" aria-label="Briefing chapters">{BRIEFING_CHAPTERS.map((item) => <a key={item.id} href={`#briefing/${item.id}`} aria-current={current.id === item.id ? "step" : undefined}>{item.label}</a>)}</nav>
-    {current.id === "qualifying" && <QualifyingChapter data={data} />}
-    {current.id === "cars" && <QualifyingChapter data={data} cars />}
+    {current.id === "qualifying" && <QualifyingChapter key={current.id} data={data} />}
+    {current.id === "cars" && <QualifyingChapter key={current.id} data={data} cars />}
     {current.id === "race" && <RaceChapter data={data} />}
+    {current.id === "simulation" && <Simulation data={data} />}
     {current.id === "overall" && <OverallChapter data={data} preview={preview} />}
     {current.id === "evidence" && <EvidenceChapter data={data} />}
     <nav className="briefing-controls" aria-label="Briefing controls">

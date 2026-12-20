@@ -1,36 +1,59 @@
-# f1-analysis
+# F1 Analysis
 
-Separates F1 **driver skill** from **car-package performance** using qualifying lap
-times, and produces continuously updatable ratings with honest uncertainty.
+[Open the dashboard](https://samuelreeder.github.io/f1-analysis/) · [All-around simulation](https://samuelreeder.github.io/f1-analysis/#briefing/simulation) · [Compare drivers](https://samuelreeder.github.io/f1-analysis/#compare) · [Model checks](https://samuelreeder.github.io/f1-analysis/#health)
 
-Stage 1: **one-lap qualifying pace**, 2010 onward. Stage 2 (see Racing below): racing
-qualities, each tested on held-out races, and an overall rating as an equal-car
-championship; the approach is in `docs/racing_approach.md`.
+How much of a fast lap comes from the driver, and how much comes from the car?
+F1 Analysis uses qualifying sessions since 2010, teammate comparisons and
+dry-race laps to estimate both. The event above each table is the data cutoff.
+A recent publication date can still describe an older race.
 
-## Dashboard
+## Read the rankings
 
-**F1 Analysis** is a local React/TypeScript dashboard in `dashboard/` using real
-published model estimates.
+| View | What to look for |
+| --- | --- |
+| Drivers and Cars | Higher pace means more seconds gained per 90-second lap. Search preserves field position. Select a name for uncertainty and the gap between medians. |
+| Race pace | Driver and car results must independently pass held-out prediction and calibration checks. |
+| All-around | A six-trait simulation with equal machinery. Switch between portable skill and current-team fit. Select a driver to see estimated points from each trait. |
+| Equal car | Earlier championship model, with a separately labeled exploratory preview when validation fails. |
+| The evidence | Compare forecast error, uncertainty and baseline performance. |
 
-The default **Briefing** presents complete ranking tables and primary metrics on
-black backgrounds, with factual headings and source dates. Its linked sections
-(`#briefing/qualifying`, `#briefing/cars`, `#briefing/race`, `#briefing/overall`,
-`#briefing/evidence`) cover driver estimates, machinery, dry-race pace, the
-experimental equal-car scenario, and predictive evidence. Tables lead each
-section; concise conclusions and optional explanatory detail follow the data.
-Category links and ordinary next/previous links connect the sections without
-covering the results. Nothing advances automatically.
+**Position is the order of the central estimates.** A driver in second with a
+90% rank range of 2–12 could plausibly be much further down the field.
+The probability of being fastest answers a different question from median pace.
 
-Every result and conclusion is derived from the loaded release. Race driver/car
-gates remain separate, the equal-car view shows only a labeled, unvalidated preview, and
-forecast improvement claims use the recorded comparison interval. Full histories,
-comparisons, exports and methodology remain directly accessible, with a return
-link from each detailed view to the relevant section.
+## Run the site locally
 
-The interface uses a pure black background (`#000000`), light text and red accents.
-There are no decorative hero sections or floating presentation controls. Phone
-layouts keep pace and rank ranges visible; full interval detail is available in
-the detailed ranking pages.
+Use Node 22 and the checked-in release. No model fit or API key is needed.
+
+```sh
+cd dashboard
+npm ci
+npm run dev
+```
+
+To check a production build from the repository root, run
+`npm --prefix dashboard run build -- --base=/f1-analysis/`.
+The [Dashboard workflow](.github/workflows/dashboard.yml) also verifies publication
+integrity and runs browser tests before deployment.
+
+## Six-trait snapshot
+
+The All-around view uses a compact export of the December 19, 2026
+`overall-multitrait-v2` fit through Azerbaijan (round 15). Both scenarios simulate
+2,000 seasons of 24 races. The six contributions cover qualifying, race pace,
+tyre management, racecraft, wet weather and execution. They use a separate
+sample for Shapley attribution, so their sum can differ from the headline gap.
+
+The chronological check compares finishing-order log scores against grid plus
+qualifying across 208 races. It cannot directly verify hypothetical equal-car
+championships. The fit is a separate research snapshot. The scheduled pace
+refresh does not refit it. To update it from an external release containing
+`overall_v2`, run `python dashboard/export_simulation.py /path/to/release.json`.
+The exporter checks validation, event identity, field membership and simulation
+totals. The site withholds mismatched snapshots.
+
+## Dashboard details
+
 Team markers use the current colours from [Formula 1’s team directory](https://www.formula1.com/en/teams),
 recorded on 2026-09-30 in `dashboard/src/lib.ts` and keyed by team lineage.
 Historical entries retain that lineage palette. Chart comparisons use red and

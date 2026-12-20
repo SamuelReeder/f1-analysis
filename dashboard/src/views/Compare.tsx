@@ -185,7 +185,7 @@ export default function Compare({
           <table className="matrix">
             <thead>
               <tr>
-                <th aria-label="Row versus column" />
+                <th aria-label="Row versus column">vs</th>
                 {entities.map((e) => (
                   <th key={e.id} title={e.name}>
                     {car

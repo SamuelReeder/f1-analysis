@@ -56,6 +56,7 @@ export default function App() {
   const [preview, setPreview] = useState<OverallPreview>();
   const [release, setRelease] = useState<Release>();
   const releaseRef = useRef("");
+  const eventRef = useRef("");
   const [run, setRun] = useState<RunStatus>();
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -88,9 +89,16 @@ export default function App() {
       const candidate: OverallPreview | undefined = await get("overall_preview.json").catch(() => undefined);
       const nextPreview = candidate?.schema_version === 1 && candidate.validated === false &&
         Array.isArray(candidate.standings) && candidate.standings.length > 0 &&
-        candidate.combined_validation?.gate === false ? candidate : undefined;
-      if (mounted.current)
-        setPreview((old) => old?.fit_id === nextPreview?.fit_id ? old : nextPreview);
+        candidate.combined_validation?.gate === false &&
+        Array.isArray(candidate.components) && candidate.race_pace_diagnostics?.converged === true &&
+        Array.isArray(candidate.combined_validation.seasons) &&
+        [candidate.combined_validation.mean_diff_per_race, candidate.combined_validation.ci95?.[0],
+          candidate.combined_validation.ci95?.[1], candidate.race_pace_diagnostics.rhat_max,
+          candidate.race_pace_diagnostics.n_draws, candidate.simulated_seasons].every(Number.isFinite) &&
+        candidate.standings.every(row => row?.driver_id && row.name &&
+          Number.isFinite(row.points_per_race) && Number.isFinite(row.p_title) &&
+          row.p_title >= 0 && row.p_title <= 1 && row.rank_lo >= 1 && row.rank_hi >= row.rank_lo)
+        ? candidate : undefined;
       if (pointer.release !== releaseRef.current) {
         const next: Dataset = await get(pointer.url);
         if (
@@ -124,11 +132,16 @@ export default function App() {
         if (mounted.current) {
           setData(next);
           releaseRef.current = pointer.release;
+          eventRef.current = next.meta.data_as_of.event_id;
         }
+      }
+      // Only pair a preview with the release it describes, after validating the release.
+      if (mounted.current) {
+        setPreview(nextPreview?.data_as_of?.event_id === eventRef.current ? nextPreview : undefined);
+        setRelease(pointer);
       }
       const status = await get("status.json");
       if (mounted.current) {
-        setRelease(pointer);
         setRun(status);
         setError("");
         setChecked(new Date().toISOString());
@@ -179,7 +192,7 @@ export default function App() {
       </a>
       <header className="site-header">
         <a href="#briefing" className="site-brand" aria-label="F1 Analysis — briefing">
-          <strong>F1 Analysis</strong>
+          <i aria-hidden="true" className="stripes" /><strong>F1 Analysis</strong>
         </a>
         <nav className="site-navigation" aria-label="Main navigation">
           {navigation.map((n) => (

@@ -1,0 +1,695 @@
+{
+  "fit_id": "4a4f7061508d359bbf6d",
+  "data_as_of": {
+    "event_id": "2026-15",
+    "race_name": "Azerbaijan Grand Prix",
+    "date": "2026-09-26"
+  },
+  "recorded_at": "2026-12-19T22:24:19.690013+00:00",
+  "scenario": {
+    "description": "Equal machinery, equal mechanical reliability, canonical 24-race mixed-circuit calendar with empirical safety-car & wet-weather rates",
+    "n_races": 24,
+    "n_seasons": 2000,
+    "wet_probability": 0.16,
+    "safety_car_probability": 0.57,
+    "headline_version": "portable"
+  },
+  "test": {
+    "n_races": 208,
+    "n_seasons": 10,
+    "seasons": [
+      2017,
+      2026
+    ],
+    "mean_diff_per_race": 0.13726,
+    "ci95": [
+      0.05907,
+      0.21335
+    ],
+    "passed": true
+  },
+  "standings": [
+    {
+      "driver_id": "max_verstappen",
+      "points_per_race": 16.3744,
+      "p_title": 0.854,
+      "rank_lo": 1,
+      "rank_hi": 3,
+      "shapley": {
+        "qualifying": 2.4865,
+        "race_pace": 7.8302,
+        "tyre_management": -0.2075,
+        "racecraft": 0.5936,
+        "wet_weather": 1.0591,
+        "execution": 0.0074
+      }
+    },
+    {
+      "driver_id": "norris",
+      "points_per_race": 8.4181,
+      "p_title": 0.071,
+      "rank_lo": 1,
+      "rank_hi": 15,
+      "shapley": {
+        "qualifying": 1.4125,
+        "race_pace": 2.0193,
+        "tyre_management": 0.2333,
+        "racecraft": -0.2072,
+        "wet_weather": 0.3132,
+        "execution": -0.0328
+      }
+    },
+    {
+      "driver_id": "leclerc",
+      "points_per_race": 6.9615,
+      "p_title": 0.0245,
+      "rank_lo": 2,
+      "rank_hi": 15,
+      "shapley": {
+        "qualifying": 0.5896,
+        "race_pace": 0.8812,
+        "tyre_management": -0.0372,
+        "racecraft": 0.358,
+        "wet_weather": 0.4951,
+        "execution": 0.0435
+      }
+    },
+    {
+      "driver_id": "sainz",
+      "points_per_race": 6.8102,
+      "p_title": 0.0175,
+      "rank_lo": 2,
+      "rank_hi": 14,
+      "shapley": {
+        "qualifying": 1.2485,
+        "race_pace": 0.8174,
+        "tyre_management": 0.0446,
+        "racecraft": 0.1307,
+        "wet_weather": -0.1591,
+        "execution": -0.0479
+      }
+    },
+    {
+      "driver_id": "hadjar",
+      "points_per_race": 6.2705,
+      "p_title": 0.004,
+      "rank_lo": 2,
+      "rank_hi": 15,
+      "shapley": {
+        "qualifying": 1.5273,
+        "race_pace": 0.5524,
+        "tyre_management": -0.0403,
+        "racecraft": -0.2661,
+        "wet_weather": -0.1078,
+        "execution": 0.0507
+      }
+    },
+    {
+      "driver_id": "piastri",
+      "points_per_race": 5.9991,
+      "p_title": 0.0115,
+      "rank_lo": 2,
+      "rank_hi": 19,
+      "shapley": {
+        "qualifying": 0.8784,
+        "race_pace": 0.5608,
+        "tyre_management": 0.0002,
+        "racecraft": 0.088,
+        "wet_weather": 0.0091,
+        "execution": -0.0255
+      }
+    },
+    {
+      "driver_id": "arvid_lindblad",
+      "points_per_race": 5.3062,
+      "p_title": 0.0045,
+      "rank_lo": 2,
+      "rank_hi": 18,
+      "shapley": {
+        "qualifying": 0.7149,
+        "race_pace": 0.2574,
+        "tyre_management": -0.0161,
+        "racecraft": 0.0157,
+        "wet_weather": -0.1275,
+        "execution": 0.0303
+      }
+    },
+    {
+      "driver_id": "gasly",
+      "points_per_race": 4.6971,
+      "p_title": 0.0015,
+      "rank_lo": 3,
+      "rank_hi": 18,
+      "shapley": {
+        "qualifying": 0.322,
+        "race_pace": 0.2904,
+        "tyre_management": -0.0196,
+        "racecraft": 0.0346,
+        "wet_weather": -0.5515,
+        "execution": -0.0329
+      }
+    },
+    {
+      "driver_id": "perez",
+      "points_per_race": 4.4495,
+      "p_title": 0.001,
+      "rank_lo": 3,
+      "rank_hi": 19,
+      "shapley": {
+        "qualifying": -0.8966,
+        "race_pace": 0.4625,
+        "tyre_management": -0.089,
+        "racecraft": -0.018,
+        "wet_weather": 0.2373,
+        "execution": 0.0585
+      }
+    },
+    {
+      "driver_id": "antonelli",
+      "points_per_race": 4.3476,
+      "p_title": 0.004,
+      "rank_lo": 3,
+      "rank_hi": 20,
+      "shapley": {
+        "qualifying": 0.3184,
+        "race_pace": -0.1315,
+        "tyre_management": 0.143,
+        "racecraft": -0.2208,
+        "wet_weather": -0.3517,
+        "execution": -0.0385
+      }
+    },
+    {
+      "driver_id": "hamilton",
+      "points_per_race": 3.9711,
+      "p_title": 0.0015,
+      "rank_lo": 4,
+      "rank_hi": 20,
+      "shapley": {
+        "qualifying": 0.0223,
+        "race_pace": -0.3276,
+        "tyre_management": -0.1234,
+        "racecraft": -0.0898,
+        "wet_weather": -0.255,
+        "execution": 0.0572
+      }
+    },
+    {
+      "driver_id": "alonso",
+      "points_per_race": 3.7921,
+      "p_title": 0.002,
+      "rank_lo": 4,
+      "rank_hi": 20,
+      "shapley": {
+        "qualifying": -0.2551,
+        "race_pace": -1.4485,
+        "tyre_management": 0.1902,
+        "racecraft": -0.0521,
+        "wet_weather": 0.6779,
+        "execution": 0.0725
+      }
+    },
+    {
+      "driver_id": "albon",
+      "points_per_race": 3.6661,
+      "p_title": 0.0005,
+      "rank_lo": 4,
+      "rank_hi": 21,
+      "shapley": {
+        "qualifying": -0.3066,
+        "race_pace": -0.8811,
+        "tyre_management": 0.2375,
+        "racecraft": 0.0571,
+        "wet_weather": 0.0404,
+        "execution": -0.081
+      }
+    },
+    {
+      "driver_id": "bearman",
+      "points_per_race": 2.8774,
+      "p_title": 0.0005,
+      "rank_lo": 5,
+      "rank_hi": 21,
+      "shapley": {
+        "qualifying": -0.7045,
+        "race_pace": -0.7123,
+        "tyre_management": 0.014,
+        "racecraft": -0.0919,
+        "wet_weather": -0.1513,
+        "execution": -0.0097
+      }
+    },
+    {
+      "driver_id": "lawson",
+      "points_per_race": 2.8469,
+      "p_title": 0.0,
+      "rank_lo": 6,
+      "rank_hi": 21,
+      "shapley": {
+        "qualifying": -0.3014,
+        "race_pace": -0.9153,
+        "tyre_management": 0.0723,
+        "racecraft": 0.1564,
+        "wet_weather": -0.5287,
+        "execution": -0.0905
+      }
+    },
+    {
+      "driver_id": "russell",
+      "points_per_race": 2.7501,
+      "p_title": 0.0005,
+      "rank_lo": 5,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -0.3919,
+        "race_pace": -1.1295,
+        "tyre_management": -0.0881,
+        "racecraft": -0.0468,
+        "wet_weather": -0.1799,
+        "execution": -0.0142
+      }
+    },
+    {
+      "driver_id": "colapinto",
+      "points_per_race": 2.4193,
+      "p_title": 0.0,
+      "rank_lo": 7,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -1.1306,
+        "race_pace": -0.8713,
+        "tyre_management": -0.058,
+        "racecraft": -0.048,
+        "wet_weather": -0.1454,
+        "execution": 0.0017
+      }
+    },
+    {
+      "driver_id": "bortoleto",
+      "points_per_race": 2.2683,
+      "p_title": 0.001,
+      "rank_lo": 6,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -0.3834,
+        "race_pace": -1.2182,
+        "tyre_management": -0.1123,
+        "racecraft": -0.2529,
+        "wet_weather": -0.2252,
+        "execution": 0.0088
+      }
+    },
+    {
+      "driver_id": "hulkenberg",
+      "points_per_race": 2.0302,
+      "p_title": 0.0005,
+      "rank_lo": 8,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -1.2927,
+        "race_pace": -1.5139,
+        "tyre_management": -0.0133,
+        "racecraft": -0.0236,
+        "wet_weather": 0.2376,
+        "execution": 0.0332
+      }
+    },
+    {
+      "driver_id": "bottas",
+      "points_per_race": 1.8909,
+      "p_title": 0.0,
+      "rank_lo": 8,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -0.656,
+        "race_pace": -1.7519,
+        "tyre_management": -0.0925,
+        "racecraft": -0.1353,
+        "wet_weather": -0.118,
+        "execution": 0.0785
+      }
+    },
+    {
+      "driver_id": "ocon",
+      "points_per_race": 1.7433,
+      "p_title": 0.0,
+      "rank_lo": 9,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -1.2333,
+        "race_pace": -1.334,
+        "tyre_management": 0.025,
+        "racecraft": 0.0625,
+        "wet_weather": -0.3042,
+        "execution": -0.0112
+      }
+    },
+    {
+      "driver_id": "stroll",
+      "points_per_race": 1.1103,
+      "p_title": 0.0,
+      "rank_lo": 12,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -1.9684,
+        "race_pace": -1.4366,
+        "tyre_management": -0.0626,
+        "racecraft": -0.0439,
+        "wet_weather": 0.1356,
+        "execution": -0.0582
+      }
+    }
+  ],
+  "standings_in_team": [
+    {
+      "driver_id": "max_verstappen",
+      "points_per_race": 17.3701,
+      "p_title": 0.937,
+      "rank_lo": 1,
+      "rank_hi": 2,
+      "shapley": {
+        "qualifying": 2.8118,
+        "race_pace": 8.7294,
+        "tyre_management": -0.1886,
+        "racecraft": 0.5677,
+        "wet_weather": 0.9943,
+        "execution": 0.0286
+      }
+    },
+    {
+      "driver_id": "norris",
+      "points_per_race": 8.507,
+      "p_title": 0.042,
+      "rank_lo": 2,
+      "rank_hi": 14,
+      "shapley": {
+        "qualifying": 1.6519,
+        "race_pace": 2.1962,
+        "tyre_management": 0.2138,
+        "racecraft": -0.2289,
+        "wet_weather": 0.3027,
+        "execution": -0.0392
+      }
+    },
+    {
+      "driver_id": "leclerc",
+      "points_per_race": 6.636,
+      "p_title": 0.0085,
+      "rank_lo": 2,
+      "rank_hi": 14,
+      "shapley": {
+        "qualifying": 0.3757,
+        "race_pace": 0.5219,
+        "tyre_management": -0.0185,
+        "racecraft": 0.349,
+        "wet_weather": 0.4986,
+        "execution": 0.0336
+      }
+    },
+    {
+      "driver_id": "hadjar",
+      "points_per_race": 6.6343,
+      "p_title": 0.001,
+      "rank_lo": 2,
+      "rank_hi": 14,
+      "shapley": {
+        "qualifying": 1.847,
+        "race_pace": 0.6761,
+        "tyre_management": -0.0299,
+        "racecraft": -0.2596,
+        "wet_weather": -0.1667,
+        "execution": 0.0486
+      }
+    },
+    {
+      "driver_id": "piastri",
+      "points_per_race": 6.1367,
+      "p_title": 0.004,
+      "rank_lo": 2,
+      "rank_hi": 18,
+      "shapley": {
+        "qualifying": 0.9446,
+        "race_pace": 0.6395,
+        "tyre_management": -0.0145,
+        "racecraft": 0.079,
+        "wet_weather": 0.0368,
+        "execution": -0.0402
+      }
+    },
+    {
+      "driver_id": "sainz",
+      "points_per_race": 5.997,
+      "p_title": 0.0035,
+      "rank_lo": 2,
+      "rank_hi": 15,
+      "shapley": {
+        "qualifying": 0.9449,
+        "race_pace": 0.3654,
+        "tyre_management": 0.0531,
+        "racecraft": 0.1363,
+        "wet_weather": -0.1932,
+        "execution": -0.0352
+      }
+    },
+    {
+      "driver_id": "arvid_lindblad",
+      "points_per_race": 5.3101,
+      "p_title": 0.0005,
+      "rank_lo": 2,
+      "rank_hi": 17,
+      "shapley": {
+        "qualifying": 0.6887,
+        "race_pace": 0.29,
+        "tyre_management": -0.0164,
+        "racecraft": -0.0133,
+        "wet_weather": -0.0658,
+        "execution": 0.0248
+      }
+    },
+    {
+      "driver_id": "gasly",
+      "points_per_race": 4.6004,
+      "p_title": 0.0005,
+      "rank_lo": 3,
+      "rank_hi": 18,
+      "shapley": {
+        "qualifying": 0.1035,
+        "race_pace": 0.3064,
+        "tyre_management": -0.0096,
+        "racecraft": 0.0428,
+        "wet_weather": -0.4797,
+        "execution": -0.0347
+      }
+    },
+    {
+      "driver_id": "perez",
+      "points_per_race": 4.5146,
+      "p_title": 0.0005,
+      "rank_lo": 3,
+      "rank_hi": 19,
+      "shapley": {
+        "qualifying": -0.6327,
+        "race_pace": 0.497,
+        "tyre_management": -0.0936,
+        "racecraft": -0.0203,
+        "wet_weather": 0.2337,
+        "execution": 0.0619
+      }
+    },
+    {
+      "driver_id": "antonelli",
+      "points_per_race": 4.2349,
+      "p_title": 0.001,
+      "rank_lo": 3,
+      "rank_hi": 20,
+      "shapley": {
+        "qualifying": 0.2327,
+        "race_pace": -0.2263,
+        "tyre_management": 0.1136,
+        "racecraft": -0.1819,
+        "wet_weather": -0.3366,
+        "execution": -0.0317
+      }
+    },
+    {
+      "driver_id": "hamilton",
+      "points_per_race": 4.0579,
+      "p_title": 0.001,
+      "rank_lo": 4,
+      "rank_hi": 19,
+      "shapley": {
+        "qualifying": 0.0999,
+        "race_pace": -0.3524,
+        "tyre_management": -0.1163,
+        "racecraft": -0.0904,
+        "wet_weather": -0.2359,
+        "execution": 0.0583
+      }
+    },
+    {
+      "driver_id": "alonso",
+      "points_per_race": 3.7941,
+      "p_title": 0.0,
+      "rank_lo": 3,
+      "rank_hi": 20,
+      "shapley": {
+        "qualifying": -0.2216,
+        "race_pace": -1.4181,
+        "tyre_management": 0.2005,
+        "racecraft": -0.0541,
+        "wet_weather": 0.676,
+        "execution": 0.0649
+      }
+    },
+    {
+      "driver_id": "albon",
+      "points_per_race": 3.7315,
+      "p_title": 0.0,
+      "rank_lo": 4,
+      "rank_hi": 20,
+      "shapley": {
+        "qualifying": -0.4018,
+        "race_pace": -0.8787,
+        "tyre_management": 0.2111,
+        "racecraft": 0.0555,
+        "wet_weather": 0.0425,
+        "execution": -0.0739
+      }
+    },
+    {
+      "driver_id": "russell",
+      "points_per_race": 3.0446,
+      "p_title": 0.0,
+      "rank_lo": 5,
+      "rank_hi": 21,
+      "shapley": {
+        "qualifying": -0.2523,
+        "race_pace": -0.9679,
+        "tyre_management": -0.0841,
+        "racecraft": -0.0499,
+        "wet_weather": -0.1848,
+        "execution": -0.0125
+      }
+    },
+    {
+      "driver_id": "lawson",
+      "points_per_race": 3.0408,
+      "p_title": 0.0,
+      "rank_lo": 6,
+      "rank_hi": 21,
+      "shapley": {
+        "qualifying": -0.2191,
+        "race_pace": -0.831,
+        "tyre_management": 0.0609,
+        "racecraft": 0.1617,
+        "wet_weather": -0.5803,
+        "execution": -0.0798
+      }
+    },
+    {
+      "driver_id": "bearman",
+      "points_per_race": 2.9214,
+      "p_title": 0.0005,
+      "rank_lo": 5,
+      "rank_hi": 21,
+      "shapley": {
+        "qualifying": -0.7027,
+        "race_pace": -0.7832,
+        "tyre_management": 0.0216,
+        "racecraft": -0.0745,
+        "wet_weather": -0.0993,
+        "execution": -0.0141
+      }
+    },
+    {
+      "driver_id": "bortoleto",
+      "points_per_race": 2.1734,
+      "p_title": 0.0,
+      "rank_lo": 7,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -0.5957,
+        "race_pace": -1.3206,
+        "tyre_management": -0.1112,
+        "racecraft": -0.2353,
+        "wet_weather": -0.2519,
+        "execution": 0.0123
+      }
+    },
+    {
+      "driver_id": "hulkenberg",
+      "points_per_race": 2.078,
+      "p_title": 0.0,
+      "rank_lo": 7,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -1.3025,
+        "race_pace": -1.5379,
+        "tyre_management": -0.0265,
+        "racecraft": -0.0185,
+        "wet_weather": 0.2056,
+        "execution": 0.0237
+      }
+    },
+    {
+      "driver_id": "bottas",
+      "points_per_race": 1.8226,
+      "p_title": 0.0,
+      "rank_lo": 8,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -0.6558,
+        "race_pace": -1.7116,
+        "tyre_management": -0.0796,
+        "racecraft": -0.1454,
+        "wet_weather": -0.1269,
+        "execution": 0.0809
+      }
+    },
+    {
+      "driver_id": "colapinto",
+      "points_per_race": 1.7293,
+      "p_title": 0.0,
+      "rank_lo": 10,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -1.4122,
+        "race_pace": -1.2992,
+        "tyre_management": -0.0526,
+        "racecraft": -0.0399,
+        "wet_weather": -0.0854,
+        "execution": 0.0026
+      }
+    },
+    {
+      "driver_id": "ocon",
+      "points_per_race": 1.5458,
+      "p_title": 0.0,
+      "rank_lo": 10,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -1.3616,
+        "race_pace": -1.4429,
+        "tyre_management": 0.0289,
+        "racecraft": 0.0589,
+        "wet_weather": -0.2841,
+        "execution": -0.0171
+      }
+    },
+    {
+      "driver_id": "stroll",
+      "points_per_race": 1.1195,
+      "p_title": 0.0,
+      "rank_lo": 12,
+      "rank_hi": 22,
+      "shapley": {
+        "qualifying": -1.9429,
+        "race_pace": -1.4521,
+        "tyre_management": -0.0622,
+        "racecraft": -0.0392,
+        "wet_weather": 0.1002,
+        "execution": -0.0618
+      }
+    }
+  ]
+}
