@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import simulation from "../src/simulation.json";
+import { readFileSync } from "node:fs";
+const simulation = JSON.parse(readFileSync(new URL("../src/simulation.json", import.meta.url), "utf8"));
 
 test("search retains the field position and expands uncertainty", async ({ page }) => {
   await page.goto("./#briefing/qualifying");
