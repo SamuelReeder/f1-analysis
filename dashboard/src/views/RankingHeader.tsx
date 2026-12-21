@@ -20,6 +20,11 @@ export default function RankingHeader({
         className="ranking-metrics"
         aria-label={`${kind === "drivers" ? "Driver" : "Car"} ranking metric`}
       >
+        {kind === "drivers" && (
+          <a href="#drivers/overall" aria-current={discipline === "overall" ? "page" : undefined}>
+            Overall
+          </a>
+        )}
         <a
           href={`#${kind}`}
           aria-current={discipline === "qualifying" ? "page" : undefined}
@@ -32,11 +37,6 @@ export default function RankingHeader({
         >
           Race pace
         </a>
-        {kind === "drivers" && (
-          <a href="#drivers/overall" aria-current={discipline === "overall" ? "page" : undefined}>
-            Overall (equal car)
-          </a>
-        )}
       </nav>
     </>
   );

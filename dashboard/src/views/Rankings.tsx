@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { ArrowDownToLine, ArrowRight, Info, Search, X } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, Search, X } from "lucide-react";
 import type {
   Dataset,
   Driver,
@@ -9,7 +9,7 @@ import type {
   Estimate,
 } from "../types";
 import { Badge, Empty, Band, MetricControl } from "../components";
-import { color, signed, pct, date, exportCsv, exportRaceCsv } from "../lib";
+import { color, signed, pct, date, matchesSearch, exportCsv, exportRaceCsv } from "../lib";
 import { performanceScale, PerformanceKey } from "../performance";
 import Trend from "./Trend";
 import RankingHeader from "./RankingHeader";
@@ -108,16 +108,16 @@ export default function Rankings({
   const [selected, setSelected] = useState(rows[0]?.id || "");
   const [search, setSearch] = useState("");
   const [team, setTeam] = useState("all");
-  const selectedRow = rows.find((r) => r.id === selected) || rows[0];
   const teams = new Map(data.drivers.map((d) => [d.lineage, d.team]));
   rows.forEach((r) => {
     if (r.teamKey && r.team) teams.set(r.teamKey, r.team);
   });
   const filtered = rows.filter(
     (r) =>
-      `${r.name} ${r.team}`.toLowerCase().includes(search.toLowerCase()) &&
+      matchesSearch([r.name, r.team, r.code], search) &&
       (team === "all" || r.teamKey === team),
   );
+  const selectedRow = filtered.find(r => r.id === selected) || filtered[0];
   const scale = performanceScale(rows.map((r) => r.pace.median));
   const domain = [
     Math.min(0, ...rows.map((r) => r.pace.q05)),
@@ -153,6 +153,7 @@ export default function Rankings({
         action={
           <button
             className="button"
+            aria-label="Export rankings"
             disabled={!rows.length}
             onClick={() => {
               if (race && raceData) exportRaceCsv(raceRows, kind, raceData);
@@ -176,8 +177,8 @@ export default function Rankings({
         ) : (
           <span className="muted">No checked release</span>
         )}
-        <a href="#health">
-          Model details <ArrowRight size={14} />
+        <a href="#methodology">
+          Method guide <ArrowRight size={14} />
         </a>
       </div>
       <div className="ranking-layout">
@@ -191,8 +192,8 @@ export default function Rankings({
                   : car
                     ? "Driver contribution accounted for"
                     : metric === "headline"
-                      ? "Includes driver–team effect"
-                      : "Experimental transferable skill"}
+                      ? "Team fit included"
+                      : "Team fit removed"}
               </p>
             </div>
             {!race && !car ? (
@@ -203,21 +204,12 @@ export default function Rankings({
               </span>
             )}
           </div>
-          {!race && !car && metric === "portable" && (
-            <div className="inline-warning">
-              <Info size={16} />
-              <span>
-                Experimental: sensitive to model assumptions; weaker ranking
-                recovery in simulations.
-              </span>
-            </div>
-          )}
           <div className="table-tools">
             <label className="search">
               <Search size={16} />
               <input
                 aria-label={car ? "Search cars" : "Search drivers"}
-                placeholder={car ? "Search a constructor…" : "Search a driver…"}
+                placeholder={car ? "Find a car" : "Find a driver"}
                 value={search}
                 disabled={!rows.length}
                 onChange={(e) => setSearch(e.target.value)}
@@ -263,7 +255,6 @@ export default function Rankings({
                     <col className="name-column" />
                     <col className="pace-column" />
                     <col className="range-col" />
-                    <col className="top3-col" />
                     <col className="rank-column" />
                   </colgroup>
                   <thead>
@@ -272,7 +263,6 @@ export default function Rankings({
                       <th>{car ? "CONSTRUCTOR" : "DRIVER"}</th>
                       <th className="numeric">PACE / 90s</th>
                       <th className="range-col">90% PACE INTERVAL</th>
-                      <th className="numeric top3-col">TOP 3</th>
                       <th className="numeric">90% RANK RANGE</th>
                     </tr>
                   </thead>
@@ -298,7 +288,12 @@ export default function Rankings({
                           <td>
                             <button
                               className="entity-button"
-                              onClick={() => setSelected(r.id)}
+                              onClick={() => {
+                                setSelected(r.id);
+                                if (window.matchMedia("(max-width: 760px)").matches) {
+                                  requestAnimationFrame(() => document.getElementById("entry-detail")?.focus());
+                                }
+                              }}
                               aria-label={`Inspect ${r.name}`}
                               aria-pressed={r.id === selectedRow?.id}
                             >
@@ -326,9 +321,6 @@ export default function Rankings({
                             style={{ color: "var(--performance-color)" }}
                           >
                             <Band value={v} domain={domain} compact spectrum />
-                          </td>
-                          <td className="numeric top3-col">
-                            {v.p_top3 === undefined ? "—" : pct(v.p_top3)}
                           </td>
                           <td className="numeric">
                             <span className="rank-range">
@@ -373,6 +365,10 @@ export default function Rankings({
               rank={rows.indexOf(selectedRow) + 1}
             />
           )}
+          {!race && !car && metric === "portable" && <p className="model-note">
+            Experimental: sensitive to model assumptions. Simulations recovered driver order
+            less reliably after removing team fit.
+          </p>}
           <MetricDefinitions car={car} race={race} />
         </div>
       </div>
@@ -448,7 +444,7 @@ function Detail({
 }) {
   const value = row.pace;
   return (
-    <section className="panel detail-card" aria-label="Selected entry">
+    <section id="entry-detail" tabIndex={-1} className="panel detail-card" aria-label="Selected entry">
       <div className="detail-kicker">
         {car ? "CONSTRUCTOR" : "DRIVER"}
         <span>#{rank}</span>

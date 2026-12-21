@@ -199,3 +199,8 @@ export function niceTicks(lo: number, hi: number, count = 5) {
     ticks.push(Math.abs(v) < step * 1e-9 ? 0 : v);
   return ticks;
 }
+
+export function matchesSearch(fields: string[], query: string) {
+  const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  return normalize(fields.join(" ")).includes(normalize(query));
+}

@@ -1,7 +1,7 @@
 import type { Dataset } from "../types";
 import { PageHeading } from "../components";
 import Methodology from "./Methodology";
-import { OverallMethodology } from "./Overall";
+import { SimulationMethod } from "./Simulation";
 import { RaceMethodology } from "./RaceNotes";
 
 export default function MethodologyPage({ data }: { data: Dataset }) {
@@ -54,14 +54,11 @@ export default function MethodologyPage({ data }: { data: Dataset }) {
             </dd>
           </div>
           <div>
-            <dt>Overall (equal car) · experimental</dt>
+            <dt>Overall</dt>
             <dd>
-              The equal-car championship compares expected points per race,
-              title probabilities and simulated season rank ranges. It keeps
-              driver–team effects and only admits racing qualities supported by
-              its entry tests and combined held-out validation. Missing, stale
-              or failed evidence leaves the validated ranking withheld; until one
-              passes, an exploratory preview is shown under a “not validated” label.
+              Drivers race with equal machinery and mechanical reliability. Expected points per
+              Grand Prix determine the order. The 90% range shows where each driver finished
+              across simulated seasons. Portable skill removes the estimated team fit.
             </dd>
           </div>
           <div>
@@ -86,9 +83,9 @@ export default function MethodologyPage({ data }: { data: Dataset }) {
           </div>
         </dl>
       </section>
+      <SimulationMethod />
       <Methodology data={data} />
       <RaceMethodology data={data.race_pace} />
-      <OverallMethodology />
     </>
   );
 }

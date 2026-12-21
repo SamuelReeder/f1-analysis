@@ -1,6 +1,6 @@
 # F1 Analysis
 
-[Open the dashboard](https://samuelreeder.github.io/f1-analysis/) · [All-around simulation](https://samuelreeder.github.io/f1-analysis/#briefing/simulation) · [Compare drivers](https://samuelreeder.github.io/f1-analysis/#compare) · [Model checks](https://samuelreeder.github.io/f1-analysis/#health)
+[Open the dashboard](https://samuelreeder.github.io/f1-analysis/) · [Overall rankings](https://samuelreeder.github.io/f1-analysis/#drivers/overall) · [Compare drivers](https://samuelreeder.github.io/f1-analysis/#compare) · [Model checks](https://samuelreeder.github.io/f1-analysis/#health)
 
 How much of a fast lap comes from the driver, and how much comes from the car?
 F1 Analysis uses qualifying sessions since 2010, teammate comparisons and
@@ -11,13 +11,13 @@ A recent publication date can still describe an older race.
 
 | View | What to look for |
 | --- | --- |
-| Drivers and Cars | Higher pace means more seconds gained per 90-second lap. Search preserves field position. Select a name for uncertainty and the gap between medians. |
+| Overall | Compare points per race with the field average. Select a driver for their title chance and six skill contributions. The rank range covers the middle 90% of simulated season finishes. |
+| Qualifying pace | Higher pace means more seconds gained per 90-second lap. Portable skill removes estimated driver–team fit. Switch to in-team pace to include it. |
 | Race pace | Driver and car results must independently pass held-out prediction and calibration checks. |
-| All-around | A six-trait simulation with equal machinery. Switch between portable skill and current-team fit. Select a driver to see estimated points from each trait. |
-| Equal car | Earlier championship model, with a separately labeled exploratory preview when validation fails. |
-| The evidence | Compare forecast error, uncertainty and baseline performance. |
+| Head to head | Compare qualifying pace and the probability of one driver or car beating another. |
+| Methodology | Explore the rating definitions, forecast track record and model health. |
 
-**Position is the order of the central estimates.** A driver in second with a
+**Pace rankings use the median estimate.** A driver in second with a
 90% rank range of 2–12 could plausibly be much further down the field.
 The probability of being fastest answers a different question from median pace.
 
@@ -38,7 +38,7 @@ integrity and runs browser tests before deployment.
 
 ## Six-trait snapshot
 
-The All-around view uses a compact export of the December 19, 2026
+The Overall view uses a compact export of the December 19, 2026
 `overall-multitrait-v2` fit through Azerbaijan (round 15). Both scenarios simulate
 2,000 seasons of 24 races. The six contributions cover qualifying, race pace,
 tyre management, racecraft, wet weather and execution. They use a separate
@@ -74,43 +74,16 @@ control and selected-entry card. Switching metrics retains the selected entry,
 search and team filter. Metric definitions, evidence counts and validation remain
 specific to the selected metric.
 
-Drivers also offers **Overall (equal car)** (`#drivers/overall`), an experimental
-championship scenario with equal average machinery. It shows expected points per
-race, title probability, simulated season rank ranges, and a selected driver's
-contribution breakdown. The headline retains driver–team effects; it is not a
-universal transferable-skill ranking or a forecast of the actual championship.
-Contributions change each component to the field average separately and all at
-once; correlated contributions must not be added. Wet pace and pit operations
-are not separate driver components, and passing, traffic and strategy are not
-simulated lap by lap. Driver-specific own-error rates enter retirements only
-when their separate gate passes.
+Overall opens by default. The points chart uses a common scale across both
+settings, with a marker for the field average. The contribution chart uses
+a shared zero line and fixed scale so you can compare drivers directly.
+Search retains each driver's rank within the full field.
 
-The loader reads `outputs/championship/{summary.json,standings.csv,contributions.csv}`
-without fitting or simulating. It requires a current manifest covering every file
-and `summary.combined_validation.gate` to be exactly true, then rechecks provenance
-after reading. Missing, stale, historical or failed evidence never exposes a
-standings or contribution table. Current evidence also lists entered qualities,
-qualities tested but not admitted, tests not run, and the excluded qualifying-fold
-seasons for both combined selection and race-stage validation. Excluded seasons
-may still train later folds. These decisions and every displayed result value
-come from the verified outputs at publication time; they are not copied from the
-historical research notes. Older dashboard releases without this payload show an
-unavailable status until a new release is published.
+The [earlier championship preview](docs/championship_preview.md) remains a
+research artifact, separate from the six-trait snapshot. The dashboard no
+longer loads or ranks drivers using that preview.
 
-Until that gate passes, the view shows the
-[exploratory equal-car preview](docs/championship_preview.md) from
-`dashboard/public/data/overall_preview.json`, labeled **Preview · not validated**
-with its own data cutoff and recording date. It states the failed combined test
-from its recorded summary and has no contribution breakdown. A validated ranking
-always replaces it. `dashboard/verify_publication.py record` rewrites the file
-from `outputs/analysis/championship_preview/` only when the preview's full
-provenance is current. Otherwise it keeps the committed copy, which still shows
-its older cutoff. The receipt binds the file's hash, and CI rebuilds the file from
-the committed preview outputs, so a changed file or changed outputs stop the build.
-The browser rejects a preview that claims validation or a passing gate. The
-[publication record](docs/overall_preview_publication.md) gives the details.
-
-It provides:
+### Pace and model tools
 
 - Driver and car rankings, 90% pace and rank intervals, fastest/top-three
   probabilities, searchable tables, team filters, entry details and CSV downloads.
@@ -134,7 +107,7 @@ It provides:
   (research models collapsed), clearly marked historical validation, source
   fingerprints, and archives of as-published qualifying and race estimates.
 
-Start it from the repository root (Node 18+ and the existing Python environment):
+To regenerate the pace publication, run these commands from the repository root using Node 22 and the existing Python environment.
 
 ```bash
 .venv/bin/python -m f1rank.export             # creates the verified export manifest
@@ -201,8 +174,7 @@ A static host must receive updated `data/` files to show subsequent releases. Se
 The total driver race-pace ranking is published; the car race-pace table is withheld
 because it did not pass the prediction and interval-coverage checks. Equal-car
 championship standings remain withheld after regeneration: the combined validation
-gate failed. The Overall view shows the current evidence and reason, with the
-labeled exploratory preview in place of a validated ranking.
+gate failed. This applies to the earlier championship pipeline. The Overall page uses the separate six-trait snapshot described above.
 Portable skill is explicitly experimental. Historical validation files have no run
 manifest and are shown as recorded research, not as fresh acceptance of a new fit.
 
@@ -677,7 +649,7 @@ decision. A prospective evaluation awaits future outcomes. The separately
 outcomes excluded from the recorded championship benchmark, stopped before
 predictive scoring: its race-pace fit exhausted the registered convergence
 attempts. [The recorded failure and diagnostics](docs/championship_followup.md#archive-study-outcome)
-leave the simpler candidate unvalidated; the Overall ranking remains withheld.
+leave the simpler candidate unvalidated; the earlier championship model remains withheld.
 The user authorized a [separate computational follow-up](docs/championship_archive_conservative.md)
 using the existing conservative sampler recipe with the same model and prediction
 gate. It also stopped before predictive scoring because the race-pace chains did

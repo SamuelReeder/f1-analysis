@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   LoaderCircle,
   RefreshCw,
@@ -10,53 +9,52 @@ import type {
   Dataset,
   Discipline,
   Metric,
-  OverallPreview,
   Release,
   RunStatus,
   View,
 } from "./types";
 import Rankings from "./views/Rankings";
-import Briefing, { BRIEFING_CHAPTERS } from "./views/Briefing";
-import Overall from "./views/Overall";
+import Simulation from "./views/Simulation";
 import Compare from "./views/Compare";
 import Health from "./views/Health";
 import Forecasts from "./views/Forecasts";
 import MethodologyPage from "./views/MethodologyPage";
 
 const navigation = [
-  { id: "briefing", name: "Briefing" },
   { id: "drivers", name: "Drivers" },
   { id: "cars", name: "Cars" },
   { id: "compare", name: "Head to head" },
-  { id: "forecasts", name: "Track record" },
   { id: "methodology", name: "Methodology" },
+] as const;
+const methods = [
+  { id: "methodology", name: "How it works" },
+  { id: "forecasts", name: "Track record" },
   { id: "health", name: "Model health" },
 ] as const;
-function getRoute(): { view: View; discipline: Discipline; chapter: string } {
-  const [page, metric] = window.location.hash.slice(1).split("/");
-  if (page === "race") return { view: "drivers", discipline: "race", chapter: "qualifying" };
-  const view = navigation.some((n) => n.id === page)
-    ? (page as View)
-    : "briefing";
+
+// Keep bookmarks from the former briefing and race pages working.
+const aliases: Record<string, string> = {
+  "briefing/qualifying": "drivers", "briefing/cars": "cars",
+  "briefing/race": "drivers/race", race: "drivers/race",
+  "briefing/evidence": "forecasts",
+};
+function getRoute(): { view: View; discipline: Discipline; compareCars: boolean } {
+  const hash = window.location.hash.slice(1);
+  const [page, metric] = (Object.hasOwn(aliases, hash) ? aliases[hash] : hash).split("/");
+  const known = [...navigation, ...methods].some(n => n.id === page);
   return {
-    view,
-    chapter: BRIEFING_CHAPTERS.some((c) => c.id === metric) ? metric : "qualifying",
-    discipline:
-      (view === "drivers" || view === "cars") && metric === "race"
-        ? "race"
-        : view === "drivers" && metric === "overall"
-          ? "overall"
-          : "qualifying",
+    view: known ? page as View : "drivers",
+    discipline: !known || (page === "drivers" && metric === "overall")
+      ? "overall" : metric === "race" ? "race" : "qualifying",
+    compareCars: page === "compare" && metric === "cars",
   };
 }
 
 export default function App() {
-  const [{ view, discipline, chapter }, setRoute] = useState(getRoute);
+  const [{ view, discipline, compareCars }, setRoute] = useState(getRoute);
   const [data, setData] = useState<Dataset>();
-  const [preview, setPreview] = useState<OverallPreview>();
   const [release, setRelease] = useState<Release>();
   const releaseRef = useRef("");
-  const eventRef = useRef("");
   const [run, setRun] = useState<RunStatus>();
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -85,20 +83,6 @@ export default function App() {
         pointer.url !== `releases/${pointer.release}.json`
       )
         throw new Error("This dataset format is not supported.");
-      // Optional: an absent or malformed preview leaves the Overall view withheld.
-      const candidate: OverallPreview | undefined = await get("overall_preview.json").catch(() => undefined);
-      const nextPreview = candidate?.schema_version === 1 && candidate.validated === false &&
-        Array.isArray(candidate.standings) && candidate.standings.length > 0 &&
-        candidate.combined_validation?.gate === false &&
-        Array.isArray(candidate.components) && candidate.race_pace_diagnostics?.converged === true &&
-        Array.isArray(candidate.combined_validation.seasons) &&
-        [candidate.combined_validation.mean_diff_per_race, candidate.combined_validation.ci95?.[0],
-          candidate.combined_validation.ci95?.[1], candidate.race_pace_diagnostics.rhat_max,
-          candidate.race_pace_diagnostics.n_draws, candidate.simulated_seasons].every(Number.isFinite) &&
-        candidate.standings.every(row => row?.driver_id && row.name &&
-          Number.isFinite(row.points_per_race) && Number.isFinite(row.p_title) &&
-          row.p_title >= 0 && row.p_title <= 1 && row.rank_lo >= 1 && row.rank_hi >= row.rank_lo)
-        ? candidate : undefined;
       if (pointer.release !== releaseRef.current) {
         const next: Dataset = await get(pointer.url);
         if (
@@ -132,13 +116,8 @@ export default function App() {
         if (mounted.current) {
           setData(next);
           releaseRef.current = pointer.release;
-          eventRef.current = next.meta.data_as_of.event_id;
+          setRelease(pointer);
         }
-      }
-      // Only pair a preview with the release it describes, after validating the release.
-      if (mounted.current) {
-        setPreview(nextPreview?.data_as_of?.event_id === eventRef.current ? nextPreview : undefined);
-        setRelease(pointer);
       }
       const status = await get("status.json");
       if (mounted.current) {
@@ -180,27 +159,27 @@ export default function App() {
       window.removeEventListener("hashchange", nav);
     };
   }, [refresh]);
-  const [metric, setMetric] = useState<Metric>("headline");
-  const returnChapter = view === "drivers" && discipline === "overall" ? "overall"
-    : (view === "drivers" || view === "cars") && discipline === "race" ? "race"
-    : view === "cars" || (view === "compare" && chapter === "cars") ? "cars"
-    : view === "forecasts" || view === "health" || view === "methodology" ? "evidence" : "qualifying";
+  const [metric, setMetric] = useState<Metric>("portable");
+  const reading = methods.some(n => n.id === view);
+  const active = reading ? "methodology" : view;
+  const race = discipline === "race";
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <header className="site-header">
-        <a href="#briefing" className="site-brand" aria-label="F1 Analysis — briefing">
+        <a href="#drivers/overall" className="site-brand" aria-label="F1 Analysis home">
           <i aria-hidden="true" className="stripes" /><strong>F1 Analysis</strong>
         </a>
         <nav className="site-navigation" aria-label="Main navigation">
           {navigation.map((n) => (
             <a
-              href={`#${n.id}${n.id === "drivers" && discipline === "overall" ? "/overall" : (n.id === "drivers" || n.id === "cars") && discipline === "race" ? "/race" : ""}`}
+              href={n.id === "drivers" ? (race ? "#drivers/race" : "#drivers/overall")
+                : n.id === "cars" && race ? "#cars/race" : `#${n.id}`}
               key={n.id}
-              className={view === n.id ? "active" : ""}
-              aria-current={view === n.id ? "page" : undefined}
+              className={active === n.id ? "active" : ""}
+              aria-current={active === n.id ? "page" : undefined}
             >
               <span>{n.name}</span>
             </a>
@@ -262,15 +241,12 @@ export default function App() {
                   Refresh in progress: {run.stage}. Showing the last release.
                 </div>
               )}
-              {view !== "briefing" && (
-                <div className="explore-context">
-                  <a href={`#briefing/${returnChapter}`}><ArrowLeft size={15} aria-hidden="true" />Back to briefing</a>
-                </div>
-              )}
-              {view === "briefing" ? (
-                <Briefing data={data} chapter={chapter} preview={preview} />
-              ) : view === "drivers" && discipline === "overall" ? (
-                <Overall result={data.overall} preview={preview} dataAsOf={data.meta.data_as_of} />
+              {reading && <nav className="ranking-metrics methods-nav" aria-label="Methodology sections">
+                {methods.map(item => <a key={item.id} href={`#${item.id}`}
+                  aria-current={item.id === view ? "page" : undefined}>{item.name}</a>)}
+              </nav>}
+              {view === "drivers" && discipline === "overall" ? (
+                <Simulation data={data} metric={metric} setMetric={setMetric} />
               ) : view === "drivers" || view === "cars" ? (
                 <Rankings
                   key={view}
@@ -281,7 +257,7 @@ export default function App() {
                   setMetric={setMetric}
                 />
               ) : view === "compare" ? (
-                <Compare key={chapter} data={data} car={chapter === "cars"} metric={metric} setMetric={setMetric} />
+                <Compare key={String(compareCars)} data={data} car={compareCars} metric={metric} setMetric={setMetric} />
               ) : view === "forecasts" ? (
                 <Forecasts data={data} />
               ) : view === "methodology" ? (
@@ -293,7 +269,7 @@ export default function App() {
                 <span>
                   Independent estimates. Not affiliated with Formula 1.
                 </span>
-                <span title={checked}>Update check every 30s</span>
+                <span title={checked}>Checks for new releases every 30s</span>
               </footer>
             </>
           )}

@@ -44,7 +44,7 @@ export function Band({
   spectrum?: boolean;
 }) {
   const pos = (v: number) =>
-    8 + ((v - domain[0]) / (domain[1] - domain[0])) * 184;
+    8 + ((v - domain[0]) / (domain[1] - domain[0] || 1)) * 184;
   return (
     <svg
       className={`band ${compact ? "compact" : ""}`}

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs/promises";
-import type { Dataset, RacePace, OverallPreview, OverallResult } from "../src/types";
+import type { Dataset, RacePace } from "../src/types";
 let current: Dataset;
 
 test.beforeEach(async ({ page, request }) => {
@@ -20,6 +20,8 @@ test("rankings, search, team filter, driver details and metric-specific CSV", as
   await expect(page.locator(".rank-table tbody tr")).toHaveCount(
     current.drivers.length,
   );
+  await expect(page.getByRole("button", { name: "Portable skill Experimental" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "In-team pace" }).click();
   await page.getByText("Metric definitions", { exact: true }).click();
   await expect(
     page.getByText("Driver qualifying pace including a persistent"),
@@ -83,6 +85,7 @@ test("season trends support absent entrants and car circuit adjustment", async (
 test("driver charts split car and driver, and history can show estimates after each race", async ({
   page,
 }) => {
+  await page.getByRole("button", { name: "In-team pace" }).click();
   const top = current.breakdown![0];
   const row = page.getByRole("button", {
     name: new RegExp(
@@ -142,10 +145,11 @@ test("track record shows the forecast published before the next race", async ({
 }) => {
   const upcoming = current.forecast?.next;
   test.skip(!upcoming, "No forecast for an upcoming race in this release");
+  await page.getByRole("link", { name: "Methodology", exact: true }).click();
   await page.getByRole("link", { name: "Track record", exact: true }).click();
   const panel = page.locator("section").filter({
     has: page.getByRole("heading", {
-      name: `Next race · ${upcoming!.event.race_name}`,
+      name: `Published forecast · ${upcoming!.event.race_name}`,
     }),
   });
   await expect(panel).toBeVisible();
@@ -162,6 +166,7 @@ test("track record shows the forecast published before the next race", async ({
 test("track record reports pooled forecast checks and the latest forecast", async ({
   page,
 }) => {
+  await page.getByRole("link", { name: "Methodology", exact: true }).click();
   await page.getByRole("link", { name: "Track record", exact: true }).click();
   const pooled = current.asof!.pooled!;
   const card = page.locator(".stat-card").filter({
@@ -237,6 +242,7 @@ test("comparisons reverse correctly and matrix cells select the actual pair", as
 test("health discloses unavailable racing, historical gates and snapshots", async ({
   page,
 }) => {
+  await page.getByRole("link", { name: "Methodology", exact: true }).click();
   await page.getByRole("link", { name: "Model health", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Qualifying publication checks passed" }),
@@ -320,6 +326,7 @@ test("publisher failure is surfaced without hiding rankings", async ({
   await expect(
     page.getByText("The latest refresh failed", { exact: true }),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Methodology", exact: true }).click();
   await page.getByRole("link", { name: "Model health", exact: true }).click();
   await expect(
     page.getByText("Fit did not converge", { exact: true }),
@@ -425,7 +432,7 @@ test("ranking metrics support browser history, direct links and switching entity
   page,
 }) => {
   const mainNav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(mainNav.getByRole("link")).toHaveCount(7);
+  await expect(mainNav.getByRole("link")).toHaveCount(4);
   await expect(mainNav.getByRole("link", { name: "Race pace" })).toHaveCount(0);
   await page
     .getByRole("button", { name: "Portable skill Experimental" })
@@ -649,6 +656,7 @@ test("a withheld car race ranking does not hide a supported driver table", async
   await expect(
     page.getByRole("button", { name: "Export rankings" }),
   ).toBeDisabled();
+  await page.getByRole("link", { name: "Methodology", exact: true }).click();
   await page.getByRole("link", { name: "Model health", exact: true }).click();
   await expect(
     page.getByText("Driver race pace published", { exact: true }),
@@ -758,176 +766,3 @@ for (const view of [
 }
 
 // Entirely synthetic equal-car outcomes; historical championship files are never fixtures.
-function overallFixture(passed = true): OverallResult {
-  return {
-    status: passed ? "established" : "not established",
-    reason: passed
-      ? "Combined held-out validation passed; this equal-car scenario remains experimental."
-      : "The combined held-out validation has not established an overall ranking.",
-    standings: passed ? [
-      { driver_id: "alpha", name: "Fixture Driver Alpha", points_per_race: 8.25, p_title: .75, rank_median: 1, rank_lo: 1, rank_hi: 2 },
-      { driver_id: "beta", name: "Fixture Driver Beta", points_per_race: 6.5, p_title: .25, rank_median: 2, rank_lo: 1, rank_hi: 2 },
-    ] : [],
-    contributions: passed ? [
-      { driver_id: "alpha", name: "Fixture Driver Alpha", points_per_race: 8.2,
-        losses: { qualifying_pace: .35, first_lap: .2, all: .45 } },
-      { driver_id: "beta", name: "Fixture Driver Beta", points_per_race: 6.4,
-        losses: { qualifying_pace: -.2, first_lap: .05, all: -.1 } },
-    ] : [],
-    evidence: {
-      recorded_at: "2004-01-01T00:00:00Z", fit_id: "synthetic-overall-fixture", data_as_of: "2003-05",
-      qualities_entered: passed ? ["first_lap"] : [], qualities_selected: ["first_lap"],
-      qualities_not_entered: passed ? ["consistency"] : ["first_lap", "consistency"],
-      quality_decisions: [
-        { quality: "first_lap", entered: passed, tested: true, reason: passed
-          ? "Passed the conditional entry test and the combined held-out validation."
-          : "Selected by the conditional entry test, but the combined held-out validation did not pass." },
-        { quality: "consistency", entered: false, tested: true,
-          reason: "Did not establish an improvement when tested alongside the other candidate qualities." },
-        { quality: "overtaking_attack", entered: false, tested: false, reason: "Not tested: no held-out draws" },
-      ],
-      entry_tests: { first_lap: { enters: true }, consistency: { enters: false }, overtaking_attack: { not_run: "no held-out draws" } },
-      excluded_test_seasons: { combined_validation: [2001], heldout_race_stage: [2001, 2002] },
-      combined_validation: { gate: passed }, heldout_race_stage: {},
-      simulated_seasons: 40, n_races_simulated: 5, driver_error_rates_used: false,
-    },
-  };
-}
-
-for (const passed of [true, false]) {
-  test(`equal-car ${passed ? "passed" : "not-established"} fixture is accessible and fits phone widths`, async ({ page }) => {
-    const fixture = overallFixture(passed);
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/data/releases/*.json", (route) => route.fulfill({ json: { ...current, overall: fixture } }));
-    await page.route("**/data/overall_preview.json", (route) => route.fulfill({ status: 404 }));
-    await page.goto("./#drivers/overall");
-    await page.reload();
-    const link = page.getByRole("link", { name: "Overall (equal car)", exact: true });
-    await expect(link).toHaveAttribute("aria-current", "page");
-    await expect(page.getByText("Experimental · equal car", { exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Which racing qualities entered?" })).toBeVisible();
-    await expect(page.getByText("Consistency · Not entered", { exact: true })).toBeVisible();
-    await expect(page.getByText("Not tested: no held-out draws", { exact: true })).toBeVisible();
-    await expect(page.getByText("2001, 2002", { exact: true })).toBeVisible();
-    await expect(page.getByText("2001", { exact: true })).toBeVisible();
-    const table = page.getByRole("table", { name: "Equal-car championship standings" });
-    if (passed) {
-      await expect(table.locator("tbody tr")).toHaveCount(fixture.standings.length);
-      await expect(table.locator("tbody tr").first()).toContainText(["Fixture Driver Alpha", "8.25", "75.0%", "1–2"].join(""));
-      const panel = page.getByRole("region", { name: "Contribution breakdown" });
-      await expect(panel.getByRole("heading", { name: "Fixture Driver Alpha" })).toBeVisible();
-      await expect(panel.getByText("+0.35", { exact: true })).toBeVisible();
-      await page.getByRole("button", { name: "Inspect Fixture Driver Beta contributions" }).click();
-      await expect(panel.getByRole("heading", { name: "Fixture Driver Beta" })).toBeVisible();
-      await expect(panel.getByText("−0.20", { exact: true })).toBeVisible();
-      await expect(page.getByText("40 simulated seasons · 5 races per season.", { exact: false })).toBeVisible();
-    } else {
-      await expect(page.getByRole("heading", { name: "Overall ranking not established" })).toBeVisible();
-      await expect(page.getByText(fixture.reason, { exact: true })).toBeVisible();
-      await expect(page.getByText(/Selected by the conditional entry test, but/)).toBeVisible();
-      await expect(page.getByRole("table")).toHaveCount(0);
-      await expect(page.getByRole("region", { name: "Contribution breakdown" })).toHaveCount(0);
-    }
-    for (const width of [1440, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      const layout = await page.evaluate(() => ({
-        width: window.innerWidth,
-        pageWidth: document.documentElement.scrollWidth,
-        outside: [...document.querySelectorAll("body *")].filter((element) =>
-          element.getBoundingClientRect().right > window.innerWidth).map((element) =>
-          ({ tag: element.tagName, className: element.className, right: element.getBoundingClientRect().right })),
-      }));
-      expect(layout.pageWidth, JSON.stringify(layout)).toBeLessThanOrEqual(width);
-      const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-      expect(audit.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target) }))).toEqual([]);
-      if (passed) await expect(table.getByRole("columnheader", { name: "Rank range" })).toBeVisible();
-    }
-    await page.screenshot({ path: `test-results/overall-${passed ? "passed" : "withheld"}-mobile.png`, fullPage: true });
-    expect(errors).toEqual([]);
-  });
-}
-
-test("equal-car direct links and browser history stay under Drivers", async ({ page }) => {
-  await page.getByRole("link", { name: "Overall (equal car)", exact: true }).click();
-  await expect(page).toHaveURL(/#drivers\/overall$/);
-  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Drivers", exact: true }))
-    .toHaveAttribute("aria-current", "page");
-  await page.reload();
-  await expect(page.getByRole("link", { name: "Overall (equal car)", exact: true })).toHaveAttribute("aria-current", "page");
-  await page.getByRole("link", { name: "Race pace", exact: true }).click();
-  await expect(page).toHaveURL(/#drivers\/race$/);
-  await page.goBack();
-  await expect(page.getByRole("link", { name: "Overall (equal car)", exact: true })).toHaveAttribute("aria-current", "page");
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Cars", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Overall (equal car)", exact: true })).toHaveCount(0);
-});
-
-for (const state of ["stale", "unavailable", "legacy"] as const) {
-  test(`equal-car ${state} release never falls back to a ranking`, async ({ page }) => {
-    const fixture = { ...overallFixture(), status: state === "legacy" ? "unavailable" : state, evidence: null };
-    await page.route("**/data/releases/*.json", (route) => route.fulfill({ json: { ...current, overall: state === "legacy" ? undefined : fixture } }));
-    await page.route("**/data/overall_preview.json", (route) => route.fulfill({ status: 404 }));
-    await page.goto("./#drivers/overall");
-    await page.reload();
-    await expect(page.getByRole("heading", { name: `Overall ranking ${state === "legacy" ? "unavailable" : state}` })).toBeVisible();
-    await expect(page.getByRole("table")).toHaveCount(0);
-    await expect(page.getByRole("region", { name: "Contribution breakdown" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Which racing qualities entered?" })).toHaveCount(0);
-  });
-}
-
-test("the published equal-car preview is labeled, complete and fits phone widths", async ({ page, request }) => {
-  const preview: OverallPreview = await (await request.get("data/overall_preview.json")).json();
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("./#drivers/overall");
-  await expect(page.getByText("Preview · not validated", { exact: true })).toBeVisible();
-  await expect(page.getByText("Not a validated ranking", { exact: true })).toBeVisible();
-  const table = page.getByRole("table", { name: "Equal-car championship standings" });
-  await expect(table.locator("tbody tr")).toHaveCount(preview.standings.length);
-  const leader = preview.standings[0];
-  await expect(table.locator("tbody tr").first()).toContainText(
-    [leader.name, leader.points_per_race.toFixed(2), `${(leader.p_title * 100).toFixed(1)}%`, `${leader.rank_lo}–${leader.rank_hi}`].join(""));
-  const notes = page.getByRole("region", { name: "Why this is a preview" });
-  await expect(notes).toContainText(`${preview.combined_validation.n_races} races`);
-  await expect(notes).toContainText(preview.race_pace_diagnostics.rhat_max.toFixed(3));
-  await expect(page.getByRole("region", { name: "Contribution breakdown" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /contributions$/ })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Which racing qualities passed validation?" })).toBeVisible();
-  for (const width of [1440, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(audit.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target) }))).toEqual([]);
-  }
-  await page.screenshot({ path: "test-results/overall-preview-mobile.png", fullPage: true });
-  expect(errors).toEqual([]);
-});
-
-for (const change of ["validated", "passing gate", "empty"] as const) {
-  test(`an equal-car preview claiming a ${change} state is not shown`, async ({ page, request }) => {
-    const preview: OverallPreview = await (await request.get("data/overall_preview.json")).json();
-    const altered: Record<string, unknown> = change === "validated" ? { ...preview, validated: true }
-      : change === "passing gate" ? { ...preview, combined_validation: { ...preview.combined_validation, gate: true } }
-      : { ...preview, standings: [] };
-    await page.route("**/data/overall_preview.json", (route) => route.fulfill({ json: altered }));
-    await page.goto("./#drivers/overall");
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "Overall ranking not established" })).toBeVisible();
-    await expect(page.getByRole("table")).toHaveCount(0);
-    await expect(page.getByText("Preview · not validated", { exact: true })).toHaveCount(0);
-  });
-}
-
-test("a failed overall gate hides even accidentally supplied standings", async ({ page }) => {
-  const fixture = overallFixture();
-  fixture.evidence!.combined_validation.gate = false;
-  await page.route("**/data/releases/*.json", (route) => route.fulfill({ json: { ...current, overall: fixture } }));
-  await page.route("**/data/overall_preview.json", (route) => route.fulfill({ status: 404 }));
-  await page.goto("./#drivers/overall");
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Overall ranking not established" })).toBeVisible();
-  await expect(page.getByRole("table")).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Contribution breakdown" })).toHaveCount(0);
-});

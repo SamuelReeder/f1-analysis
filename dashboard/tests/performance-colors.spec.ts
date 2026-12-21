@@ -1,6 +1,6 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import type { Dataset, Estimate, OverallResult, RacePace } from "../src/types";
+import type { Dataset, Estimate, RacePace } from "../src/types";
 
 let current: Dataset;
 const red = "rgb(248, 113, 113)";
@@ -53,22 +53,7 @@ function fixture(): Dataset {
     unrated_drivers: [], unrated_cars: [],
     validation: { folds: ["2001-10", "2002-10"], design: "Synthetic held-out test", metrics: { drivers: gate, cars: gate } },
   };
-  const overall: OverallResult = {
-    status: "established", reason: "Synthetic combined validation passed.",
-    standings: data.drivers.map((driver, index) => ({
-      driver_id: driver.id, name: driver.name, points_per_race: samples[index].median + 2,
-      p_title: .2, rank_median: 3, rank_lo: 1, rank_hi: 5,
-    })),
-    contributions: [],
-    evidence: {
-      recorded_at: "2004-01-01T00:00:00Z", fit_id: "synthetic-colors", data_as_of: "2003-05",
-      qualities_entered: [], qualities_selected: [], qualities_not_entered: [], quality_decisions: [], entry_tests: {},
-      excluded_test_seasons: { combined_validation: [], heldout_race_stage: [] },
-      combined_validation: { gate: true }, heldout_race_stage: {}, simulated_seasons: 40, n_races_simulated: 5,
-      driver_error_rates_used: false,
-    },
-  };
-  return { ...data, race_pace: race, overall };
+  return { ...data, race_pace: race };
 }
 
 async function supply(page: Page, data = fixture()) {
@@ -83,20 +68,9 @@ async function expectColors(rows: Locator, prefix = "") {
   }
 }
 
-async function expectIntervals(rows: Locator, prefix = "") {
-  for (const sample of samples) {
-    const row = rows.filter({ hasText: `${prefix}${sample.name}` });
-    await expect(row.locator(".briefing-interval-line")).toHaveCSS("stroke", sample.color);
-    await expect(row.locator(".briefing-interval-point")).toHaveCSS("fill", sample.color);
-  }
-}
-
 test("median pace controls a continuous spectrum, with identical colors across views and filters", async ({ page }) => {
   await supply(page);
   await page.goto("./#briefing/qualifying");
-  const briefingRows = page.locator(".briefing-ranking-row");
-  await expectColors(briefingRows);
-  await expectIntervals(briefingRows);
   // These tied medians have radically different intervals and occupy different
   // rows, so equal colors must not depend on uncertainty or ordinal position.
   await expect(page.locator(".performance-key")).toContainText(/lower/i);
@@ -120,45 +94,31 @@ test("median pace controls a continuous spectrum, with identical colors across v
   await expect(rows.locator("td.range-col")).toHaveCSS("color", red);
 });
 
-test("car, dry-race and equal-car tables use their primary estimate consistently", async ({ page }) => {
+test("car and dry-race tables encode median pace", async ({ page }) => {
   await supply(page);
-  for (const route of ["briefing/cars", "cars"]) {
+  for (const route of ["cars", "drivers/race", "cars/race"]) {
     await page.goto(`./#${route}`);
-    const rows = page.locator(route.startsWith("briefing") ? ".briefing-ranking-row" : ".rank-table tbody tr");
-    await expectColors(rows, "Car ");
-    if (route.startsWith("briefing")) await expectIntervals(rows, "Car ");
-  }
-  await page.goto("./#briefing/race");
-  for (const [name, prefix] of [["Driver race pace", ""], ["Car race pace", "Car "]] as const) {
-    const rows = page.getByRole("table", { name, exact: true }).locator("tbody tr");
-    await expectColors(rows, prefix);
-    await expectIntervals(rows, prefix);
-  }
-  for (const route of ["drivers/race", "cars/race", "briefing/overall", "drivers/overall"]) {
-    await page.goto(`./#${route}`);
-    const rows = page.locator(route.startsWith("briefing") ? ".briefing-ranking-row" : ".rank-table tbody tr");
-    await expectColors(rows, route === "cars/race" ? "Car " : "");
+    const rows = page.locator(".rank-table tbody tr");
+    await expectColors(rows, route.startsWith("cars") ? "Car " : "");
   }
 });
 
 test("equal-valued and single-entry fields use a finite neutral color", async ({ page }) => {
   for (const count of [5, 1]) {
     const data = fixture();
-    data.drivers = data.drivers.slice(0, count).map(driver => ({ ...driver, headline: estimate(.4, .2) }));
+    data.drivers = data.drivers.slice(0, count).map(driver => ({ ...driver, portable: estimate(.4, .2) }));
     await page.unroute("**/data/releases/*.json");
     await supply(page, data);
     for (const route of ["briefing/qualifying", "drivers"]) {
       await page.goto(`./#${route}`);
       await page.reload();
-      const rows = page.locator(route.startsWith("briefing") ? ".briefing-ranking-row" : ".rank-table tbody tr");
+      const rows = page.locator(".rank-table tbody tr");
       await expect(rows).toHaveCount(count);
       for (const value of await rows.locator(".performance-value").all()) {
         await expect(value).toHaveCSS("color", amber);
       }
-      if (route.startsWith("briefing")) {
-        for (const line of await rows.locator(".briefing-interval-line").all()) {
-          await expect(line).toHaveCSS("stroke", amber);
-        }
+      for (const band of await rows.locator("td.range-col").all()) {
+        await expect(band).toHaveCSS("color", amber);
       }
     }
   }
@@ -167,9 +127,9 @@ test("equal-valued and single-entry fields use a finite neutral color", async ({
 test("colored estimates remain legible on black at phone width", async ({ page }) => {
   await supply(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ["briefing/qualifying", "drivers", "briefing/overall", "drivers/overall"]) {
+  for (const route of ["drivers", "drivers/race"]) {
     await page.goto(`./#${route}`);
-    const rows = page.locator(route.startsWith("briefing") ? ".briefing-ranking-row" : ".rank-table tbody tr");
+    const rows = page.locator(".rank-table tbody tr");
     await expectColors(rows);
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(0, 0, 0)");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

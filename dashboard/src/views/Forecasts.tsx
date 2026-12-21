@@ -95,12 +95,9 @@ export default function Forecasts({ data }: { data: Dataset }) {
         <section className="panel chart-panel" aria-labelledby="next-title">
           <div className="panel-heading">
             <div>
-              <h2 id="next-title">Next race · {upcoming.event.race_name}</h2>
+              <h2 id="next-title">Published forecast · {upcoming.event.race_name}</h2>
               <p>
-                Published {date(upcoming.created_utc.slice(0, 10))}, before the
-                weekend, from the ratings through{" "}
-                {upcoming.trained_through.race_name}; scored after its
-                qualifying
+                Published {date(upcoming.created_utc.slice(0, 10))} for the {date(upcoming.event.date)} weekend, using data through {upcoming.trained_through.race_name}.
               </p>
             </div>
           </div>
@@ -109,7 +106,7 @@ export default function Forecasts({ data }: { data: Dataset }) {
               className="forecast-scroll"
               tabIndex={0}
               role="region"
-              aria-label="Predicted teammate gaps for the next race"
+              aria-label="Predicted teammate gaps for the published forecast"
             >
               <table className="forecast-table">
                 <caption>Teammate gap in a qualifying segment</caption>
@@ -141,7 +138,7 @@ export default function Forecasts({ data }: { data: Dataset }) {
               className="forecast-scroll"
               tabIndex={0}
               role="region"
-              aria-label="Predicted car order for the next race"
+              aria-label="Predicted car order for the published forecast"
             >
               <table className="forecast-table">
                 <caption>Car pace at this circuit</caption>
